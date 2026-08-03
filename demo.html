@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xavfsizmi? — havolani bosishdan oldin tekshiring</title>
+<meta name="description" content="Telegram bot: havolani yuboring, 4 ta xalqaro xavfsizlik bazasi bir vaqtda tekshiradi. Javob o'zbek tilida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E7EAEE;
+  --paper-2:#F7F8FA;
+  --card:#FFFFFF;
+  --ink:#0F1F2C;
+  --ink-soft:#5B6B78;
+  --line:#C7CED6;
+  --line-soft:#DDE2E8;
+  --safe:#0B7A5E;
+  --warn:#B57712;
+  --danger:#C22B22;
+  --shadow:0 1px 0 rgba(15,31,44,.06), 0 12px 28px -18px rgba(15,31,44,.45);
+  --step:clamp(1rem,.85rem + .6vw,1.125rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    linear-gradient(to right,rgba(15,31,44,.045) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(15,31,44,.045) 1px,transparent 1px);
+  background-size:32px 32px;
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  font-size:var(--step);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:min(1080px,92vw);margin-inline:auto}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+
+h1,h2,h3,.display{
+  font-family:Archivo,"IBM Plex Sans",system-ui,sans-serif;
+  font-variation-settings:'wdth' 116,'wght' 800;
+  letter-spacing:-.02em;
+  line-height:.95;
+  margin:0;
+  text-wrap:balance;
+}
+
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-soft);
+}
+
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:40;
+  backdrop-filter:blur(8px);
+  background:rgba(231,234,238,.82);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0}
+.mark{font-family:Archivo,sans-serif;font-variation-settings:'wdth' 108,'wght' 800;font-size:1.05rem;letter-spacing:-.01em}
+.mark span{color:var(--danger)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--ink);color:#fff;text-decoration:none;
+  font-weight:600;font-size:.92rem;
+  padding:.62rem 1.05rem;border:1px solid var(--ink);border-radius:3px;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(15,31,44,.7)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(3.5rem,9vw,7rem) 0 clamp(2rem,5vw,3.5rem)}
+.hero h1{font-size:clamp(2.6rem,9.5vw,6.2rem)}
+.hero h1 em{font-style:normal;color:var(--danger)}
+.hero-sub{max-width:46ch;margin:1.4rem 0 0;color:var(--ink-soft)}
+
+.console{
+  margin-top:2.2rem;background:var(--card);
+  border:1px solid var(--line);border-radius:5px;box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.console-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.5rem .9rem;border-bottom:1px solid var(--line-soft);background:var(--paper-2);
+}
+.tag{
+  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);
+  border:1px solid var(--line);border-radius:2px;padding:.15rem .45rem;
+}
+.field{display:flex;flex-wrap:wrap;gap:.6rem;padding:.9rem}
+.field input{
+  flex:1 1 260px;min-width:0;
+  font-family:"IBM Plex Mono",monospace;font-size:.95rem;
+  padding:.75rem .85rem;color:var(--ink);
+  background:var(--paper-2);border:1px solid var(--line);border-radius:3px;
+}
+.field input::placeholder{color:#9AA6B1}
+.field button{flex:0 0 auto;cursor:pointer;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .9rem .9rem}
+.chip{
+  font-family:"IBM Plex Mono",monospace;font-size:.74rem;cursor:pointer;
+  background:transparent;color:var(--ink-soft);
+  border:1px dashed var(--line);border-radius:2px;padding:.3rem .5rem;
+  transition:color .15s,border-color .15s;
+}
+.chip:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- scan ---------- */
+.scan{padding:clamp(2rem,5vw,3rem) 0 clamp(3.5rem,8vw,6rem)}
+.scan-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:1.25rem;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:5px;box-shadow:var(--shadow)}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.7rem .95rem;border-bottom:1px solid var(--line-soft);
+}
+.panel-title{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+.lanes{padding:.4rem .95rem 1rem}
+.lane{padding:.85rem 0;border-bottom:1px solid var(--line-soft)}
+.lane:last-child{border-bottom:0}
+.lane-head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.45rem}
+.lane-name{font-weight:600;font-size:.95rem}
+.lane-status{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-soft)}
+.lane-track{height:5px;background:var(--paper);border-radius:99px;overflow:hidden}
+.lane-fill{height:100%;width:0;background:var(--ink-soft);border-radius:99px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.lane[data-hit="clean"] .lane-fill{background:var(--safe)}
+.lane[data-hit="clean"] .lane-status{color:var(--safe)}
+.lane[data-hit="warn"] .lane-fill{background:var(--warn)}
+.lane[data-hit="warn"] .lane-status{color:var(--warn)}
+.lane[data-hit="flag"] .lane-fill{background:var(--danger)}
+.lane[data-hit="flag"] .lane-status{color:var(--danger)}
+
+.verdict{padding:1.1rem .95rem 1.3rem;text-align:center}
+.verdict-url{
+  font-size:.78rem;color:var(--ink-soft);word-break:break-all;
+  border:1px solid var(--line-soft);border-radius:3px;background:var(--paper-2);
+  padding:.45rem .55rem;margin-bottom:1.1rem;
+}
+.stamp-slot{min-height:112px;display:grid;place-items:center}
+.stamp{
+  font-family:Archivo,sans-serif;font-variation-settings:'wdth' 74,'wght' 900;
+  font-size:clamp(1.8rem,5vw,2.5rem);letter-spacing:.06em;
+  color:var(--ink-soft);border:4px solid currentColor;border-radius:4px;
+  padding:.35rem 1.1rem;transform:rotate(-7deg);
+  filter:url(#rough);opacity:.28;
+}
+.verdict[data-state="run"] .stamp{opacity:.18}
+.verdict[data-state="done"] .stamp{
+  opacity:.92;animation:slam .5s cubic-bezier(.2,1.3,.3,1) both;
+}
+[data-verdict="safe"] .stamp{color:var(--safe)}
+[data-verdict="warn"] .stamp{color:var(--warn)}
+[data-verdict="danger"] .stamp{color:var(--danger)}
+@keyframes slam{
+  0%{transform:rotate(-16deg) scale(2.3);opacity:0}
+  60%{transform:rotate(-5deg) scale(.94);opacity:1}
+  100%{transform:rotate(-7deg) scale(1);opacity:.92}
+}
+.signals{list-style:none;margin:1.1rem 0 0;padding:0;text-align:left}
+.signals li{
+  display:flex;gap:.55rem;align-items:flex-start;
+  font-size:.86rem;color:var(--ink-soft);padding:.3rem 0;
+  border-top:1px solid var(--line-soft);
+}
+.signals li:first-child{border-top:0}
+.signals b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink);flex:0 0 auto}
+.demo-note{
+  font-size:.76rem;color:var(--ink-soft);text-align:left;
+  padding:.75rem .95rem;border-top:1px solid var(--line-soft);background:var(--paper-2);
+}
+
+/* ---------- sections ---------- */
+.sec{padding:clamp(3rem,7vw,5.5rem) 0;border-top:1px solid var(--line-soft)}
+.sec h2{font-size:clamp(1.8rem,4.6vw,3rem);margin-bottom:.4rem}
+.sec-lead{color:var(--ink-soft);max-width:52ch;margin:.9rem 0 2.4rem}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1.2rem}
+.card h3{font-size:1.05rem;font-variation-settings:'wdth' 108,'wght' 700;line-height:1.2;margin-bottom:.5rem}
+.card p{margin:0;font-size:.9rem;color:var(--ink-soft)}
+.card .sample{
+  display:block;font-family:"IBM Plex Mono",monospace;font-size:.78rem;
+  color:var(--danger);margin-top:.8rem;word-break:break-all;
+}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.step{background:var(--card);padding:1.1rem}
+.step .n{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);letter-spacing:.14em}
+.step h3{font-size:.98rem;margin:.5rem 0 .35rem;font-variation-settings:'wdth' 106,'wght' 700}
+.step p{margin:0;font-size:.85rem;color:var(--ink-soft)}
+
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.limit{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:5px;padding:1.05rem}
+.limit h3{font-size:.98rem;margin-bottom:.4rem;font-variation-settings:'wdth' 106,'wght' 700}
+.limit p{margin:0;font-size:.87rem;color:var(--ink-soft)}
+
+.cta{
+  text-align:center;background:var(--ink);color:var(--paper-2);
+  border-radius:6px;padding:clamp(2.2rem,6vw,3.6rem) 1.2rem;
+}
+.cta h2{color:#fff;font-size:clamp(1.8rem,5vw,3.2rem)}
+.cta p{color:#A9B6C2;max-width:44ch;margin:1rem auto 1.8rem}
+.cta .btn{background:#fff;color:var(--ink);border-color:#fff}
+
+footer{padding:2rem 0 3rem;font-size:.82rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:860px){
+  .scan-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .limits{grid-template-columns:1fr}
+  .nav .btn{padding:.5rem .8rem;font-size:.85rem}
+}
+@media (max-width:480px){
+  .steps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .verdict[data-state="done"] .stamp{animation:none}
+  .lane-fill{transition:none}
+  .btn{transition:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <div class="mark">xavfsizmi<span>?</span></div>
+    <a class="btn" id="nav-cta" href="https://t.me/XavfsizmiBot" target="_blank" rel="noopener">Telegramda ochish</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Telegram bot &middot; oʻzbek tilida</p>
+    <h1>Bosishdan oldin<br>soʻrang: <em>xavfsizmi?</em></h1>
+    <p class="hero-sub">Shubhali havolani botga tashlang. Toʻrtta xalqaro xavfsizlik bazasi uni bir vaqtning oʻzida tekshiradi va sizga tushunarli javob qaytaradi — taxminan sakkiz soniyada.</p>
+
+    <div class="console">
+      <div class="console-bar">
+        <span class="tag">Demo tekshiruv</span>
+        <span class="tag" id="clock">00.0s</span>
+      </div>
+      <div class="field">
+        <input id="url" type="url" inputmode="url" spellcheck="false" autocomplete="off"
+               placeholder="https://... havolani shu yerga qoʻying" aria-label="Tekshiriladigan havola">
+        <button class="btn" id="go">Tekshirish</button>
+      </div>
+      <div class="chips">
+        <button class="chip" data-url="http://t-me-bonus.ru/sovrin?id=94021">t-me-bonus.ru/sovrin</button>
+        <button class="chip" data-url="https://uzcard-bonus.top/win/login">uzcard-bonus.top/win</button>
+        <button class="chip" data-url="http://185.220.101.44/telegram/verify">185.220.101.44/verify</button>
+        <button class="chip" data-url="https://telegram.org">telegram.org</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="scan" id="scan">
+  <div class="wrap scan-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Manbalar</span>
+        <span class="tag" id="mode">Kutilmoqda</span>
+      </div>
+      <div class="lanes" id="lanes"></div>
+    </div>
+
+    <div class="panel" id="verdict-panel" data-verdict="idle">
+      <div class="panel-head">
+        <span class="panel-title">Hukm</span>
+        <span class="tag" id="score-tag">—</span>
+      </div>
+      <div class="verdict" id="verdict" data-state="idle">
+        <div class="verdict-url mono" id="vurl">havola kiritilmagan</div>
+        <div class="stamp-slot"><div class="stamp" id="stamp">TEKSHIRILMADI</div></div>
+        <ul class="signals" id="signals"></ul>
+      </div>
+      <p class="demo-note">Bu sahifadagi tekshiruv <b>demo</b>: u faqat havolaning tuzilishini brauzeringizda tahlil qiladi. Haqiqiy bazalarga soʻrov botning oʻzida yuboriladi.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap reveal">
+    <p class="eyebrow">Nimalarni ushlaydi</p>
+    <h2>Odamlar aynan shularga tushadi</h2>
+    <p class="sec-lead">Havolalarning aksariyati texnik jihatdan murakkab emas — ular shunchaki bir qarashda tanish koʻrinadi. Bot ana shu oʻxshashlikni tekshiradi.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Telegram nomidan sovrin</h3>
+        <p>«Siz yutdingiz» yozuvi va rasmiy koʻrinishdagi domen. Sahifa Telegram hisobingizga kirishni soʻraydi — kod kiritilsa, akkaunt boshqa qurilmadan ochiladi.</p>
+        <span class="sample">t-me-bonus.ru</span>
+      </div>
+      <div class="card">
+        <h3>Soxta toʻlov sahifasi</h3>
+        <p>Karta raqami, amal qilish muddati va SMS kod bitta formada soʻraladi. Rasmiy toʻlov tizimlari uchala maʼlumotni birga soʻramaydi.</p>
+        <span class="sample">uzcard-bonus.top</span>
+      </div>
+      <div class="card">
+        <h3>Bir harfi almashtirilgan domen</h3>
+        <p>Koʻz ilgʻamaydigan farq: «l» oʻrniga «I», «rn» oʻrniga «m». Manzil tanish koʻrinadi, lekin boshqa serverga olib boradi.</p>
+        <span class="sample">teIegram-login.com</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap reveal">
+    <p class="eyebrow">Qanday ishlaydi</p>
+    <h2>Toʻrt manba, bitta javob</h2>
+    <p class="sec-lead">Manbalar navbat bilan emas, bir vaqtda soʻraladi. Shuning uchun javob eng sekin manbaga emas, umumiy kutishga bogʻliq boʻladi.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">MANBA 01</div>
+        <h3>VirusTotal</h3>
+        <p>Havolani oʻnlab antivirus yadrolari boʻyicha tekshiradi.</p>
+      </div>
+      <div class="step">
+        <div class="n">MANBA 02</div>
+        <h3>Google Safe Browsing</h3>
+        <p>Fishing va zararli sahifalarning Google roʻyxati.</p>
+      </div>
+      <div class="step">
+        <div class="n">MANBA 03</div>
+        <h3>AlienVault OTX</h3>
+        <p>Tahdid haqida jamoaviy hisobotlar va indikatorlar.</p>
+      </div>
+      <div class="step">
+        <div class="n">MANBA 04</div>
+        <h3>URLScan.io</h3>
+        <p>Sahifani ochib, u aslida nima yuklashini koʻrsatadi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap reveal">
+    <p class="eyebrow">Cheklovlar</p>
+    <h2>Bot nima qila olmaydi</h2>
+    <p class="sec-lead">Xavfsizlik vositasi kafolat bermaydi. Nimani vaʼda qilmasligini bilib turganingiz maʼqul.</p>
+    <div class="limits">
+      <div class="limit">
+        <h3>Yangi domenlarni koʻrmasligi mumkin</h3>
+        <p>Kecha yaratilgan sayt hali hech qaysi bazaga tushmagan boʻladi. «Toza» javobi — «hech kim hali shikoyat qilmagan» degani.</p>
+      </div>
+      <div class="limit">
+        <h3>Sahifa ichidagi matnni baholamaydi</h3>
+        <p>Bot havolani tekshiradi, sizdan nima soʻralayotganini emas. Karta kodini soʻrashsa — domen toza boʻlsa ham kiritmang.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="border-top:0">
+  <div class="wrap reveal">
+    <div class="cta">
+      <h2>Havolangiz bormi?</h2>
+      <p>Botni oching, havolani yuboring va javobni kuting. Roʻyxatdan oʻtish shart emas.</p>
+      <a class="btn" id="cta-main" href="https://t.me/XavfsizmiBot" target="_blank" rel="noopener">Botni Telegramda ochish</a>
+    </div>
+    <footer class="wrap" style="width:100%;padding-inline:0">
+      <span>Xavfsizmi? — havola tekshiruvchi Telegram bot</span>
+      <span class="mono" id="foot-handle"></span>
+    </footer>
+  </div>
+</section>
+
+<script>
+/* =======================================================
+   SOZLAMA — bot manzilini shu yerda bir joyda oʻzgartiring
+   ======================================================= */
+const BOT = "XavfsizmiBot";
+
+const link = "https://t.me/" + BOT;
+document.getElementById("nav-cta").href = link;
+document.getElementById("cta-main").href = link;
+document.getElementById("foot-handle").textContent = "@" + BOT;
+
+/* ---------- manbalar ---------- */
+const ENGINES = [
+  { key:"vt",  name:"VirusTotal",          ms:[900,2100] },
+  { key:"gsb", name:"Google Safe Browsing", ms:[500,1200] },
+  { key:"otx", name:"AlienVault OTX",       ms:[800,1800] },
+  { key:"us",  name:"URLScan.io",           ms:[1400,2800] }
+];
+
+const lanesEl = document.getElementById("lanes");
+ENGINES.forEach(e => {
+  const d = document.createElement("div");
+  d.className = "lane";
+  d.dataset.key = e.key;
+  d.innerHTML =
+    '<div class="lane-head"><span class="lane-name">' + e.name + '</span>' +
+    '<span class="lane-status">kutilmoqda</span></div>' +
+    '<div class="lane-track"><div class="lane-fill"></div></div>';
+  lanesEl.appendChild(d);
+});
+
+/* ---------- tahlil ---------- */
+const TRUSTED = ["telegram.org","t.me","telegram.me","google.com","youtube.com",
+  "uzum.uz","click.uz","payme.uz","gov.uz","my.gov.uz","apelsin.uz","github.com","wikipedia.org"];
+
+const BAD_TLD = ["ru","tk","ml","ga","cf","gq","top","xyz","click","link","zip","mov","cc","work"];
+
+const BAIT = ["bonus","sovrin","sovga","yutuq","bepul","prize","win","gift","giveaway",
+  "login","verify","wallet","airdrop","tanlov","pul","promo","confirm"];
+
+const BRANDS = ["telegram","t-me","tme","uzcard","humo","click","payme","paynet","uzum","instagram"];
+
+function analyze(raw){
+  let input = raw.trim();
+  if(!/^https?:\/\//i.test(input)) input = "http://" + input;
+  let u;
+  try { u = new URL(input); } catch(e){ return null; }
+
+  const host = u.hostname.toLowerCase().replace(/^www\./,"");
+  const tld = host.split(".").pop();
+  const full = (host + u.pathname + u.search).toLowerCase();
+  const sig = [];
+  let score = 0;
+
+  if (TRUSTED.some(t => host === t || host.endsWith("." + t))) {
+    return { url:u.href, host, score:0, sig:[["tanilgan","Domen keng tanilgan va ishonchli roʻyxatda"]], verdict:"safe" };
+  }
+
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) { score += 3; sig.push(["ip-manzil","Domen oʻrniga toʻgʻridan-toʻgʻri IP ishlatilgan"]); }
+  if (u.protocol === "http:")               { score += 2; sig.push(["http","Ulanish shifrlanmagan (https emas)"]); }
+  if (host.includes("xn--"))                { score += 3; sig.push(["punycode","Manzilda lotin boʻlmagan belgilar yashiringan"]); }
+
+  const brandHit = BRANDS.find(b => host.includes(b));
+  if (brandHit)                             { score += 3; sig.push(["brend","Rasmiy boʻlmagan domenda «" + brandHit + "» nomi ishlatilgan"]); }
+
+  if (BAD_TLD.includes(tld))                { score += 2; sig.push([tld, "«." + tld + "» zonasi firibgar saytlarda tez-tez uchraydi"]); }
+
+  const dots = host.split(".").length - 1;
+  if (dots >= 3)                            { score += 1; sig.push(["subdomen","Haddan tashqari koʻp subdomen bosqichi"]); }
+
+  const dash = (host.match(/-/g) || []).length;
+  if (dash >= 2)                            { score += 1; sig.push(["chiziqcha","Domenda koʻp chiziqcha — nom yigʻma koʻrinishda"]); }
+
+  const bait = BAIT.filter(b => full.includes(b));
+  if (bait.length)                          { score += 2; sig.push(["oʻlja","Manzilda «" + bait.slice(0,2).join("», «") + "» kabi soʻzlar bor"]); }
+
+  if (u.href.length > 70)                   { score += 1; sig.push(["uzunlik","Havola gʻayrioddiy uzun"]); }
+
+  if (!sig.length) sig.push(["belgi yoʻq","Ochiq xavf belgilari topilmadi"]);
+
+  const verdict = score >= 5 ? "danger" : (score >= 2 ? "warn" : "safe");
+  return { url:u.href, host, score, sig, verdict };
+}
+
+/* ---------- ijro ---------- */
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const vpanel = document.getElementById("verdict-panel");
+const vbox   = document.getElementById("verdict");
+const stamp  = document.getElementById("stamp");
+const vurl   = document.getElementById("vurl");
+const sigEl  = document.getElementById("signals");
+const modeEl = document.getElementById("mode");
+const scoreEl= document.getElementById("score-tag");
+const clock  = document.getElementById("clock");
+
+const STAMP_TEXT = { safe:"XAVFSIZ", warn:"SHUBHALI", danger:"XAVFLI" };
+const LANE_WORD  = { clean:"toza", warn:"shubhali", flag:"belgilandi" };
+
+let running = false, timer = null;
+
+function laneResult(engineKey, v){
+  if (v.verdict === "danger") return engineKey === "otx" ? "warn" : "flag";
+  if (v.verdict === "warn")   return (engineKey === "gsb" || engineKey === "us") ? "warn" : "clean";
+  return "clean";
+}
+
+function run(raw){
+  const v = analyze(raw);
+  if (!v){
+    vurl.textContent = "havolani oʻqib boʻlmadi — manzilni toʻliq kiriting";
+    return;
+  }
+  if (running) return;
+  running = true;
+
+  vpanel.dataset.verdict = "idle";
+  vbox.dataset.state = "run";
+  stamp.textContent = "TEKSHIRILMOQDA";
+  sigEl.innerHTML = "";
+  scoreEl.textContent = "—";
+  modeEl.textContent = "Ishlamoqda";
+  vurl.textContent = v.url;
+
+  document.querySelectorAll(".lane").forEach(l => {
+    l.removeAttribute("data-hit");
+    l.querySelector(".lane-fill").style.width = "0%";
+    l.querySelector(".lane-status").textContent = "soʻrov yuborildi";
+  });
+
+  const t0 = performance.now();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    clock.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+  }, 80);
+
+  let longest = 0;
+  ENGINES.forEach(e => {
+    const dur = reduce ? 120 : (e.ms[0] + Math.random() * (e.ms[1] - e.ms[0]));
+    longest = Math.max(longest, dur);
+    const lane = document.querySelector('.lane[data-key="' + e.key + '"]');
+    requestAnimationFrame(() => { lane.querySelector(".lane-fill").style.width = "100%"; });
+    setTimeout(() => {
+      const hit = laneResult(e.key, v);
+      lane.dataset.hit = hit;
+      lane.querySelector(".lane-status").textContent = LANE_WORD[hit];
+    }, dur);
+  });
+
+  setTimeout(() => {
+    clearInterval(timer);
+    clock.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+    vpanel.dataset.verdict = v.verdict;
+    vbox.dataset.state = "done";
+    stamp.textContent = STAMP_TEXT[v.verdict];
+    scoreEl.textContent = "xavf " + v.score + "/10";
+    modeEl.textContent = "Tugadi";
+    sigEl.innerHTML = v.sig.map(s => "<li><b>" + s[0] + "</b><span>" + s[1] + "</span></li>").join("");
+    running = false;
+  }, longest + 260);
+
+  document.getElementById("scan").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"center" });
+}
+
+const input = document.getElementById("url");
+document.getElementById("go").addEventListener("click", () => run(input.value || input.placeholder));
+input.addEventListener("keydown", e => { if (e.key === "Enter") run(input.value); });
+document.querySelectorAll(".chip").forEach(c => {
+  c.addEventListener("click", () => { input.value = c.dataset.url; run(c.dataset.url); });
+});
+
+/* ---------- ochilish ---------- */
+const io = new IntersectionObserver(es => {
+  es.forEach(en => { if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+}, { threshold: .15 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

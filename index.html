@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xavfsizmi? — havolani ochishdan oldin so'rang</title>
+<meta name="description" content="Telegram bot: havolani yuboring, 4 ta xalqaro xavfsizlik bazasi uni tekshirib, 3 soniyada javob beradi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E6E7F0;
+  --paper-2:#F6F6FA;
+  --ink:#14172B;
+  --ink-soft:#5A5F7A;
+  --line:#C7C9DA;
+  --alarm:#E23D28;
+  --clear:#1F52E0;
+  --warn:#B5760C;
+
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,sans-serif;
+  --mono:"Martian Mono",ui-monospace,monospace;
+
+  --pad:clamp(20px,5vw,64px);
+  --maxw:1120px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:clamp(16px,1.05vw,18px);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--clear);outline-offset:3px;border-radius:2px}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--pad)}
+
+.label{
+  font-family:var(--mono);
+  font-size:.62rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:fixed;inset:0 0 auto 0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px var(--pad);
+  background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar__mark{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;font-weight:600}
+.status{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 10px;border:1px solid var(--line);border-radius:100px;
+  color:var(--ink-soft);
+  transition:color .3s,border-color .3s,background .3s;
+}
+.status__dot{width:6px;height:6px;border-radius:50%;background:var(--ink-soft);transition:background .3s}
+.status[data-state="scan"]{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.status[data-state="scan"] .status__dot{background:var(--warn);animation:pulse 1s infinite}
+.status[data-state="alarm"]{color:#fff;background:var(--alarm);border-color:var(--alarm)}
+.status[data-state="alarm"] .status__dot{background:#fff}
+@keyframes pulse{50%{opacity:.25}}
+
+/* ---------- hero ---------- */
+.hero{
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:120px 0 64px;
+  position:relative;
+}
+.hero__eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.hero__eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+h1{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(2.6rem,8.4vw,6.4rem);
+  line-height:.92;
+  letter-spacing:-.035em;
+  margin:0 0 28px;
+  max-width:16ch;
+  font-variation-settings:"wdth" 88;
+}
+h1 em{font-style:normal;color:var(--alarm)}
+.hero__lede{
+  max-width:46ch;font-size:1.06rem;color:var(--ink-soft);margin:0 0 40px;
+}
+.hero__lede strong{color:var(--ink);font-weight:600}
+
+.bubble{
+  max-width:440px;
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  border-radius:14px 14px 14px 3px;
+  padding:16px 18px;
+  box-shadow:0 14px 36px -26px rgba(20,23,43,.6);
+}
+.bubble__who{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);margin-bottom:9px}
+.bubble__text{margin:0 0 10px;font-size:.95rem}
+.bubble__url{
+  font-family:var(--mono);font-size:.72rem;line-height:1.5;
+  word-break:break-all;color:var(--clear);text-decoration:underline;text-underline-offset:3px;
+}
+.hero__scroll{
+  margin-top:auto;padding-top:52px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero__scroll svg{animation:nudge 2.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(6px)}}
+
+/* ---------- scan scene ---------- */
+.scene{height:560svh;position:relative}
+.scene__sticky{
+  position:sticky;top:0;height:100svh;
+  display:flex;align-items:center;
+  background:var(--paper);
+  transition:background .55s ease,color .55s ease;
+}
+.scene[data-step="5"] .scene__sticky{background:var(--ink);color:var(--paper-2)}
+
+.panel{
+  width:100%;max-width:760px;margin:0 auto;
+  position:relative;
+}
+.panel__head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:22px;
+}
+.panel__target{
+  font-family:var(--mono);font-size:clamp(.68rem,1.9vw,.85rem);
+  word-break:break-all;font-weight:600;
+}
+
+.engines{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:2px}
+.eng{
+  display:grid;
+  grid-template-columns:22px 1fr auto;
+  align-items:center;gap:14px;
+  padding:15px 0;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);
+  opacity:.32;
+  transform:translateY(6px);
+  transition:opacity .45s ease,transform .45s ease;
+}
+.eng.is-active,.eng.is-done{opacity:1;transform:none}
+.eng__mark{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid currentColor;
+  display:grid;place-items:center;
+  font-family:var(--mono);font-size:.58rem;
+  color:var(--ink-soft);
+  transition:background .35s,border-color .35s,color .35s;
+}
+.eng.is-active .eng__mark{border-color:var(--warn);color:var(--warn);animation:pulse 1s infinite}
+.eng.is-done .eng__mark{background:var(--alarm);border-color:var(--alarm);color:#fff}
+.eng__name{font-weight:600;font-size:.95rem;letter-spacing:-.01em}
+.eng__verdict{
+  font-family:var(--mono);font-size:.66rem;text-align:right;max-width:20ch;line-height:1.45;
+  color:var(--ink-soft);
+  opacity:0;transition:opacity .4s ease .12s;
+}
+.eng.is-done .eng__verdict{opacity:1;color:var(--alarm)}
+.scene[data-step="5"] .eng__mark{color:var(--paper-2)}
+.scene[data-step="5"] .eng.is-done .eng__mark{color:#fff}
+.scene[data-step="5"] .panel__head{border-color:rgba(255,255,255,.18)}
+.scene[data-step="5"] .eng{border-color:rgba(255,255,255,.1)}
+.scene[data-step="5"] .eng.is-done .eng__verdict{color:#FF7C6B}
+
+/* stamp — the signature */
+.stamp{
+  position:absolute;
+  right:-6px;bottom:-34px;
+  display:grid;place-items:center;
+  padding:14px 30px;
+  border:3px solid var(--alarm);
+  outline:1px solid var(--alarm);outline-offset:5px;
+  color:var(--alarm);
+  font-family:var(--mono);font-weight:600;
+  font-size:clamp(1.5rem,5.5vw,2.8rem);
+  letter-spacing:.1em;
+  background:transparent;
+  opacity:0;
+  transform:rotate(-11deg) scale(2.6);
+  transition:opacity .18s ease,transform .42s cubic-bezier(.16,1.2,.3,1);
+  pointer-events:none;
+}
+.stamp small{
+  display:block;font-size:.24em;letter-spacing:.22em;margin-top:6px;font-weight:400;
+}
+.scene[data-step="5"] .stamp{opacity:.96;transform:rotate(-11deg) scale(1)}
+
+/* ---------- sections ---------- */
+.section{padding:clamp(80px,12vw,150px) 0}
+h2{
+  font-family:var(--display);font-weight:700;
+  font-size:clamp(1.8rem,4.4vw,3.1rem);line-height:1.02;letter-spacing:-.03em;
+  margin:14px 0 18px;max-width:20ch;
+  font-variation-settings:"wdth" 90;
+}
+.section__lede{max-width:52ch;color:var(--ink-soft);margin:0 0 clamp(36px,5vw,60px)}
+
+.dissect{
+  font-family:var(--mono);
+  font-size:clamp(.8rem,3.1vw,1.6rem);
+  line-height:1.7;word-break:break-all;
+  padding:clamp(20px,4vw,36px);
+  background:var(--paper-2);border:1px solid var(--line);border-radius:4px;
+  margin-bottom:clamp(28px,4vw,44px);
+}
+.dissect b{font-weight:400}
+.dissect .f1,.dissect .f2{color:var(--alarm);box-shadow:inset 0 -3px 0 var(--alarm)}
+.dissect .f3{color:var(--warn);box-shadow:inset 0 -3px 0 var(--warn)}
+.dissect .dim{color:var(--ink-soft);opacity:.6}
+
+.notes{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.note{border-top:2px solid var(--line);padding-top:16px}
+.note--a{border-color:var(--alarm)}
+.note--w{border-color:var(--warn)}
+.note__frag{font-family:var(--mono);font-size:.78rem;font-weight:600;margin-bottom:8px;display:block}
+.note--a .note__frag{color:var(--alarm)}
+.note--w .note__frag{color:var(--warn)}
+.note p{margin:0;font-size:.92rem;color:var(--ink-soft)}
+.note p b{color:var(--ink);font-weight:600}
+
+/* ---------- verdict cards ---------- */
+.verdicts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.vcard{
+  border:1px solid var(--line);border-radius:4px;background:var(--paper-2);
+  padding:22px;
+}
+.vcard__tag{
+  display:inline-block;font-family:var(--mono);font-weight:600;font-size:.72rem;
+  letter-spacing:.12em;padding:5px 11px;border:1.5px solid;border-radius:2px;margin-bottom:14px;
+}
+.vcard--ok .vcard__tag{color:var(--clear);border-color:var(--clear)}
+.vcard--mid .vcard__tag{color:var(--warn);border-color:var(--warn)}
+.vcard--bad .vcard__tag{color:var(--alarm);border-color:var(--alarm)}
+.vcard p{margin:0;font-size:.92rem;color:var(--ink-soft)}
+
+/* ---------- steps ---------- */
+.steps{display:grid;gap:0}
+.step{
+  display:grid;grid-template-columns:70px 1fr;gap:clamp(16px,3vw,40px);
+  padding:26px 0;border-top:1px solid var(--line);align-items:start;
+}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step__no{font-family:var(--mono);font-size:.7rem;color:var(--ink-soft);padding-top:5px}
+.step h3{font-family:var(--display);font-weight:700;font-size:clamp(1.15rem,2.6vw,1.6rem);margin:0 0 7px;letter-spacing:-.02em}
+.step p{margin:0;color:var(--ink-soft);max-width:52ch;font-size:.95rem}
+
+/* ---------- facts ---------- */
+.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:44px}
+.fact{border-left:2px solid var(--clear);padding-left:16px}
+.fact b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1;letter-spacing:-.03em}
+.fact span{font-size:.82rem;color:var(--ink-soft)}
+
+/* ---------- cta ---------- */
+.cta{background:var(--ink);color:var(--paper-2);border-radius:6px;padding:clamp(36px,6vw,72px);text-align:center}
+.cta h2{margin:0 auto 16px;color:#fff;max-width:18ch}
+.cta p{color:#A9AEC8;max-width:44ch;margin:0 auto 32px}
+.btn{
+  display:inline-flex;align-items:center;gap:11px;
+  background:var(--paper-2);color:var(--ink);
+  font-family:var(--mono);font-weight:600;font-size:.82rem;letter-spacing:.06em;
+  padding:16px 26px;border-radius:3px;text-decoration:none;
+  transition:transform .18s ease,background .18s ease;
+}
+.btn:hover{transform:translateY(-2px);background:#fff}
+.cta small{display:block;margin-top:18px;color:#7A80A0;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em}
+
+footer{padding:40px 0 60px;border-top:1px solid var(--line);margin-top:clamp(60px,9vw,110px);
+  display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:640px){
+  .stamp{right:auto;left:0;bottom:-56px;padding:11px 20px}
+  .eng{grid-template-columns:20px 1fr;row-gap:6px}
+  .eng__verdict{grid-column:2;text-align:left;max-width:none}
+  .step{grid-template-columns:1fr;gap:6px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+html.reduced .scene{height:auto}
+html.reduced .scene__sticky{position:static;height:auto;padding:90px 0 130px}
+html.reduced .stamp{position:static;opacity:.96;transform:rotate(-3deg);margin-top:60px;justify-self:start}
+html.reduced .eng{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar__mark">XAVFSIZMI?</span>
+  <span class="status" id="status" data-state="idle"><span class="status__dot"></span><span id="statusText">tekshiruv kutilmoqda</span></span>
+</div>
+
+<!-- HERO -->
+<header class="hero wrap">
+  <div class="hero__eyebrow"><span class="label">Telegram bot · @XavfsizmiBot</span></div>
+
+  <h1>Havolani ochishdan oldin <em>so'rang.</em></h1>
+
+  <p class="hero__lede">Kuniga o'nlab havola keladi: sovg'a, aksiya, "hisobingiz bloklandi". <strong>Xavfsizmi?</strong> ularni 4 ta xalqaro xavfsizlik bazasidan o'tkazadi va bitta aniq javob beradi.</p>
+
+  <div class="bubble">
+    <div class="bubble__who">Notanish raqam · hozir</div>
+    <p class="bubble__text">Tabriklaymiz! Sizga 500 000 so'm sovg'a ajratildi 🎁 Olish uchun bosing:</p>
+    <span class="bubble__url">https://uzum-cashback.ru/win?id=8842</span>
+  </div>
+
+  <div class="hero__scroll">
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true"><path d="M7 0v18M1 12l6 6 6-6" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span class="label">Skroll qiling — tekshiruv boshlanadi</span>
+  </div>
+</header>
+
+<!-- SCAN SCENE -->
+<section class="scene" id="scene" data-step="0" aria-label="Havola tekshiruvi">
+  <div class="scene__sticky">
+    <div class="panel wrap">
+      <div class="panel__head">
+        <span class="label">Tekshirilmoqda</span>
+        <span class="label" id="counter">0 / 4</span>
+      </div>
+      <div class="panel__target">uzum-cashback.ru/win?id=8842</div>
+
+      <ul class="engines">
+        <li class="eng">
+          <span class="eng__mark">1</span>
+          <span class="eng__name">VirusTotal</span>
+          <span class="eng__verdict">94 antivirusdan 7 tasi zararli deb belgiladi</span>
+        </li>
+        <li class="eng">
+          <span class="eng__mark">2</span>
+          <span class="eng__name">Google Safe Browsing</span>
+          <span class="eng__verdict">Fishing sifatida ro'yxatga olingan</span>
+        </li>
+        <li class="eng">
+          <span class="eng__mark">3</span>
+          <span class="eng__name">AlienVault OTX</span>
+          <span class="eng__verdict">3 ta jamoat hisoboti mavjud</span>
+        </li>
+        <li class="eng">
+          <span class="eng__mark">4</span>
+          <span class="eng__name">URLScan.io</span>
+          <span class="eng__verdict">Domen 2 kun oldin ro'yxatdan o'tgan</span>
+        </li>
+      </ul>
+
+      <div class="stamp" role="status" aria-live="polite">XAVFLI<small>ochmang</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANATOMY -->
+<section class="section wrap">
+  <span class="label rv">Anatomiya</span>
+  <h2 class="rv">Bitta havolada uchta yolg'on bor edi.</h2>
+  <p class="section__lede rv">Bot buni sekundlarda topadi. Lekin belgilar har doim bir xil — o'zingiz ham tanib olishingiz mumkin.</p>
+
+  <div class="dissect rv"><b class="dim">https://</b><b class="f1">uzum-cashback</b><b class="f2">.ru</b><b class="dim">/win</b><b class="f3">?id=8842</b></div>
+
+  <div class="notes">
+    <div class="note note--a rv">
+      <span class="note__frag">uzum-cashback</span>
+      <p>Rasmiy nom — <b>uzum.uz</b>. Tanish so'zga chiziqcha qo'shib yasalgan har qanday nom butunlay boshqa saytga tegishli.</p>
+    </div>
+    <div class="note note--a rv">
+      <span class="note__frag">.ru</span>
+      <p>O'zbekistondagi xizmat <b>.uz</b> yoki <b>.com</b> da bo'ladi. Aksiya begona zonada e'lon qilinsa — bu tasodif emas.</p>
+    </div>
+    <div class="note note--w rv">
+      <span class="note__frag">?id=8842</span>
+      <p>Sizni tanib olish uchun qo'yilgan belgi. Havola shaxsan sizga yuborilgan va bosganingiz qayd etiladi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VERDICTS -->
+<section class="section wrap" style="padding-top:0">
+  <span class="label rv">Javob turlari</span>
+  <h2 class="rv">Uchta javobdan biri. Sharhsiz.</h2>
+  <p class="section__lede rv">Bot uzun hisobot yubormaydi — natija, sabab va nima qilish kerakligi.</p>
+  <div class="verdicts">
+    <div class="vcard vcard--ok rv"><span class="vcard__tag">XAVFSIZ</span><p>Hech bir bazada shikoyat yo'q, domen eskirgan va ishonchli. Ochsangiz bo'ladi.</p></div>
+    <div class="vcard vcard--mid rv"><span class="vcard__tag">SHUBHALI</span><p>Bazalar qarama-qarshi javob berdi yoki domen juda yangi. Ochsangiz ham ma'lumot kiritmang.</p></div>
+    <div class="vcard vcard--bad rv"><span class="vcard__tag">XAVFLI</span><p>Kamida bitta baza uni fishing yoki zararli dastur sifatida belgilagan. Ochmang, yuborgan odamni ogohlantiring.</p></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="section wrap" style="padding-top:0">
+  <span class="label rv">Qanday ishlaydi</span>
+  <h2 class="rv">Uch qadam, uch soniya.</h2>
+  <div class="steps">
+    <div class="step rv"><span class="step__no">01</span><div><h3>Havolani yuboring</h3><p>Telegramda botga tashlang. Ro'yxatdan o'tish, ilova o'rnatish yoki sozlash kerak emas.</p></div></div>
+    <div class="step rv"><span class="step__no">02</span><div><h3>To'rt baza bir vaqtda so'raladi</h3><p>VirusTotal, Google Safe Browsing, AlienVault OTX va URLScan.io ga parallel so'rov ketadi — navbat bilan emas.</p></div></div>
+    <div class="step rv"><span class="step__no">03</span><div><h3>Aniq javob keladi</h3><p>Xavfsiz, shubhali yoki xavfli — har bir baza nima deganini ko'rsatgan holda.</p></div></div>
+  </div>
+
+  <div class="facts">
+    <div class="fact rv"><b>4</b><span>xavfsizlik bazasi</span></div>
+    <div class="fact rv"><b>94+</b><span>antivirus dvigateli</span></div>
+    <div class="fact rv"><b>~3s</b><span>o'rtacha javob vaqti</span></div>
+    <div class="fact rv"><b>0</b><span>so'm — bepul</span></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="wrap">
+  <div class="cta rv">
+    <h2>Keyingi shubhali havolani menga tashlang.</h2>
+    <p>Botni ochish uchun bosing. Birinchi tekshiruv — 10 soniyadan kam.</p>
+    <a class="btn" href="https://t.me/XavfsizmiBot">
+      TELEGRAMDA OCHISH
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 13L13 1M13 1H4M13 1v9" stroke="currentColor" stroke-width="1.6"/></svg>
+    </a>
+    <small>@XavfsizmiBot</small>
+  </div>
+  <footer>
+    <span class="label">Xavfsizmi? · Toshkent</span>
+    <span class="label">Manbalar: VirusTotal · Google Safe Browsing · AlienVault OTX · URLScan.io</span>
+  </footer>
+</section>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced){ document.documentElement.classList.add('reduced'); }
+
+  var scene    = document.getElementById('scene');
+  var rows     = Array.prototype.slice.call(scene.querySelectorAll('.eng'));
+  var counter  = document.getElementById('counter');
+  var status   = document.getElementById('status');
+  var statusTx = document.getElementById('statusText');
+  var last = -1;
+
+  function render(step){
+    if(step === last) return;
+    last = step;
+    scene.dataset.step = step;
+
+    rows.forEach(function(row,i){
+      row.classList.toggle('is-done',   step > i + 1 || step === 5);
+      row.classList.toggle('is-active', step === i + 1);
+    });
+
+    var done = step === 5 ? 4 : Math.max(0, step - 1);
+    counter.textContent = done + ' / 4';
+
+    if(step === 0){ status.dataset.state = 'idle';  statusTx.textContent = 'tekshiruv kutilmoqda'; }
+    else if(step < 5){ status.dataset.state = 'scan'; statusTx.textContent = 'tekshirilmoqda'; }
+    else { status.dataset.state = 'alarm'; statusTx.textContent = 'natija: xavfli'; }
+  }
+
+  if(reduced){
+    render(5);
+  } else {
+    var ticking = false;
+    function update(){
+      ticking = false;
+      var rect  = scene.getBoundingClientRect();
+      var total = scene.offsetHeight - window.innerHeight;
+      if(total <= 0){ return render(5); }
+      var p = Math.min(1, Math.max(0, -rect.top / total));
+      render(Math.min(5, Math.floor(p * 6.4)));
+    }
+    window.addEventListener('scroll', function(){
+      if(!ticking){ ticking = true; requestAnimationFrame(update); }
+    }, {passive:true});
+    window.addEventListener('resize', update);
+    update();
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:.18, rootMargin:'0px 0px -8% 0px'});
+
+  document.querySelectorAll('.rv').forEach(function(el,i){
+    el.style.transitionDelay = (i % 4) * 60 + 'ms';
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>
